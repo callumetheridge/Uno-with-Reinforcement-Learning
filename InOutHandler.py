@@ -15,9 +15,14 @@ class InOutHandler:
     def print_in_colour(self, text: str, colour: str):
         print(f"{colour}{text}{InOutHandler.RESET}")
 
-    def get_next_card(self, current_hand: list[Card], previous_card: Card, current_player_number: int, pickup_needed: bool) -> Card:
+    def print_lines(self, lines: list[str]):
+        for line in lines or []:
+            print(line)
+
+    def get_next_card(self, current_hand: list[Card], previous_card: Card, current_player_number: int, pickup_needed: bool, extra_lines: list[str] = None) -> Card:
         InOutHandler.clear_terminal()
         self.print_in_colour(f"Player {current_player_number}'s turn", self.WHITE)
+        self.print_lines(extra_lines)
         print(f"Previous card: {previous_card}")        
         InOutHandler.print_hand(current_hand)
             
@@ -41,9 +46,10 @@ class InOutHandler:
         return choice == "y"
             
     
-    def show_pickup(self, current_hand: list[Card], pickup_count: int, current_player_number: int):
+    def show_pickup(self, current_hand: list[Card], pickup_count: int, current_player_number: int, extra_lines: list[str] = None):
         InOutHandler.clear_terminal()
-        self.print_in_colour(f"Player {current_player_number} has picked up {pickup_count} cards", self.WHITE)
+        self.print_lines(extra_lines)
+        self.print_in_colour(f"Player {current_player_number} has picked up {pickup_count} card{'s' if pickup_count != 1 else ''}", self.WHITE)
         InOutHandler.print_hand(current_hand)
     
     def end_turn(self):

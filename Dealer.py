@@ -1,4 +1,6 @@
 from Card import *
+from CardType import *
+from CardColour import *
 from DeckBuilder import *
 import random
 
@@ -29,21 +31,32 @@ class Dealer:
         card = self.deck.pop()
         
         while card.type.value > 9:
+            self.deck.insert(0, card)
             card = self.deck.pop()
             
         return card
     
     def pickup_cards(self, amount: int, current_player_index: int):
         for _ in range(amount):
+            if len(self.deck) == 0:
+                return
+
             self.hands[current_player_index].append(self.get_next_card())
             
     def handle_deck_refill(self, pickup_amount: int, placed_cards: list[Card]):
-        if (len(self.deck) >= pickup_amount):
+        if len(self.deck) >= pickup_amount or len(placed_cards) <= 1:
             return
         
-        placed_cards = placed_cards.copy()
-        random.shuffle(placed_cards)
-        self.deck.extend(placed_cards)
+        top_card = placed_cards[-1]
+        recycled = placed_cards[:-1]
+        
+        for card in recycled:
+            if card.get_type() in (CardType.WILD, CardType.WILD_DRAW_FOUR):
+                card.set_colour(CardColour.WILD)
+        
+        random.shuffle(recycled)
+        self.deck[:0] = recycled
+        placed_cards[:] = [top_card]
 
     def print_hands(self):
         for i in range(self.player_count):
